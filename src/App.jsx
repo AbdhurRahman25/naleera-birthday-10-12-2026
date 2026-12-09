@@ -251,62 +251,46 @@ function burst(amount = 150) {
   }, 400)
 }
 
+
 function useBirthdayMusic() {
   const audioRef = useRef(null)
   const [musicOn, setMusicOn] = useState(false)
 
   const toggleMusic = async () => {
+    if (!audioRef.current) {
+      audioRef.current = new Audio('/music.mp3')
+      audioRef.current.loop = true
+      audioRef.current.volume = 0.35
+    }
+
+    const audio = audioRef.current
+
     if (musicOn) {
-      if (audioRef.current) {
-        await audioRef.current.close()
-        audioRef.current = null
-      }
+      audio.pause()
       setMusicOn(false)
-      return
+    } else {
+      try {
+        await audio.play()
+        setMusicOn(true)
+      } catch (error) {
+        console.error('Music playback failed:', error)
+        alert('Music play ஆகவில்லை. music.mp3 file-ஐ check பண்ணவும்.')
+      }
     }
-
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext
-
-    if (!AudioContextClass) {
-      alert('Your browser does not support background audio.')
-      return
-    }
-
-    const ctx = new AudioContextClass()
-    await ctx.resume()
-
-    const master = ctx.createGain()
-    master.gain.value = 0.035
-    master.connect(ctx.destination)
-
-    const notes = [110, 164.81, 220, 329.63]
-
-    notes.forEach((frequency, index) => {
-      const oscillator = ctx.createOscillator()
-      const volume = ctx.createGain()
-
-      oscillator.type = index === 3 ? 'sine' : 'triangle'
-      oscillator.frequency.value = frequency
-      volume.gain.value = index === 3 ? 0.12 : 0.22
-
-      oscillator.connect(volume)
-      volume.connect(master)
-      oscillator.start()
-    })
-
-    audioRef.current = ctx
-    setMusicOn(true)
   }
 
   useEffect(() => {
     return () => {
-      if (audioRef.current) audioRef.current.close()
+      if (audioRef.current) {
+        audioRef.current.pause()
+        audioRef.current = null
+      }
     }
   }, [])
 
   return { musicOn, toggleMusic }
 }
+
 
 export default function App() {
   const [stage, setStage] = useState('intro')
