@@ -254,7 +254,7 @@ function burst(amount = 150) {
 
 function useBirthdayMusic() {
   const audioRef = useRef(null)
-  const [musicOn, setMusicOn] = useState(false)
+  const [musicOn, setMusicOn] = useState(true)
 
   const toggleMusic = async () => {
     if (!audioRef.current) {
