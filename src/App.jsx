@@ -324,6 +324,10 @@ export default function App() {
   {
     id: 3,
     src: '/naleera3.webp'
+  },
+  {
+     id: 4,
+    src: '/naleera4.webp'
   }
 ]
   const [selectedPhoto, setSelectedPhoto] = useState(null)
